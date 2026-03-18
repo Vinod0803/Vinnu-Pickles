@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #f5f6fa;
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+}
+
+.header {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+button {
+  margin-top: 15px;
+  padding: 10px;
+  width: 100%;
+  background: #ff4757;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  background: #ff4757;
+  color: white;
+  padding: 10px;
+}
+
+td {
+  padding: 10px;
+  text-align: center;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.action-buttons button {
+  width: auto;
+  padding: 5px 10px;
+}
+
+.editBtn {
+  background: #1e90ff;
+}
+
+.deleteBtn {
+  background: #ff4757;
+}
+.error {
+  border: 2px solid red !important;
+}
+.card {
+  animation: fadeIn 0.4s ease;
+}
+
+
+@keyframes fadeIn {
+  from {
+    opacity:0;
+    transform:translateY(20px);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+</style>
+
+</head>
+
+<body>
+<div id="successMsg" style="
+position:fixed;
+top:20px;
+left:50%;
+transform:translateX(-50%);
+background:#28a745;
+color:white;
+padding:10px 20px;
+border-radius:6px;
+display:none;
+z-index:9999;
+font-weight:bold;">
+</div>
+
+<div class="container">
+
+<div class="header">🍲 Vinnu Pickles Admin Panel</div>
+
+<div class="card">
+<h2>Add Product</h2>
+
+<input type="text" id="name" placeholder="Product Name">
+<p id="nameError" style="color:red;display:none;font-size:13px;">Enter product name</p>
+
+<input type="number" id="price" placeholder="Price">
+<p id="priceError" style="color:red;display:none;font-size:13px;">Enter price</p>
+
+<input type="number" id="stock" placeholder="Stock">
+<p id="stockError" style="color:red;display:none;font-size:13px;">Enter stock</p>
+
+<select id="category" onchange="setCategoryIcon()">
+  <option value="pickle">Pickles</option>
+  <option value="sweet">Sweets</option>
+  <option value="snack">Snacks</option>
+  <option value="masala">Masalas</option>
+  <option value="drink">Cool Drinks</option>
+  <option value="icecream">Ice Creams</option>
+</select>
+
+<input type="text" id="icon" placeholder="Auto icon" readonly>
+<select id="type">
+  <option value="grams">Grams</option>
+  <option value="pieces">Pieces</option>
+  <option value="size">Ice Cream Size</option>
+  <option value="ml">ML (Drinks)</option> 
+</select>
+<input type="file" id="image" required>
+<p id="imageError" style="color:red;display:none;font-size:14px;">
+Please select product image
+</p>
+
+<button id="submitBtn" onclick="addProduct()">Add Product</button>
+<button onclick="cancelEdit()" style="background:#999;margin-top:5px;">
+Cancel
+</button>
+</div>
+<div class="card">
+<h2>Products</h2>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Price</th>
+<th>Stock</th>
+<th>Category</th>
+<th>Icon</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="productList"></tbody>
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+let editIndex = -1;
+
+// 🔥 AUTO ICON BASED ON CATEGORY
+function setCategoryIcon(){
+  let cat = document.getElementById("category").value;
+
+  let icon = "🛒";
+
+  if(cat === "pickle") icon = "🥭";
+  if(cat === "masala") icon = "🌶️";
+  if(cat === "sweet") icon = "🍬";
+  if(cat === "snack") icon = "🍟";
+  if(cat === "drink") icon = "🥤";
+  if(cat === "icecream") icon = "🍦";
+
+  document.getElementById("icon").value = icon;
+}
+
+// load default icon
+setCategoryIcon();
+
+function getProducts(){
+  return JSON.parse(localStorage.getItem("products")) || [];
+}
+
+function saveProducts(data){
+  localStorage.setItem("products", JSON.stringify(data));
+}
+
+function addProduct(){
+  let products = getProducts();
+
+  let name = document.getElementById("name").value;
+  let price = document.getElementById("price").value;
+  let stock = document.getElementById("stock").value;
+  let category = document.getElementById("category").value;
+  let icon = document.getElementById("icon").value;
+  let file = document.getElementById("image").files[0];
+  let type = document.getElementById("type").value;
+
+let isValid = true;
+
+// Name
+if(!name){
+  document.getElementById("nameError").style.display = "block";
+  document.getElementById("name").classList.add("error");
+  isValid = false;
+}else{
+  document.getElementById("nameError").style.display = "none";
+  document.getElementById("name").classList.remove("error");
+}
+
+// Price
+if(!price){
+  document.getElementById("priceError").style.display = "block";
+  document.getElementById("price").classList.add("error");
+  isValid = false;
+}else{
+  document.getElementById("priceError").style.display = "none";
+  document.getElementById("price").classList.remove("error");
+}
+
+// Stock
+if(!stock){
+  document.getElementById("stockError").style.display = "block";
+  document.getElementById("stock").classList.add("error");
+  isValid = false;
+}else{
+  document.getElementById("stockError").style.display = "none";
+  document.getElementById("stock").classList.remove("error");
+}
+
+// Image
+let error = document.getElementById("imageError");
+
+if(!file){
+  error.style.display = "block";
+  isValid = false;
+}else{
+  error.style.display = "none";
+}
+
+if(!isValid) return;
+    let reader = new FileReader();
+
+    reader.onload = function(){
+      save(products,{
+        name,
+        price,
+        stock,
+        category,
+        icon,
+        type,
+        image: reader.result
+      });
+    };
+
+    reader.readAsDataURL(file);
+
+}
+
+function save(products, product){
+
+  if(editIndex === -1){
+    products.push(product);
+    showSuccess("Product Added ✅", "#28a745");
+  } else {
+    products[editIndex] = product;
+    editIndex = -1;
+    showSuccess("Product Updated ✏️", "#007bff");
+  }
+
+  saveProducts(products);
+  clearForm();
+  document.getElementById("submitBtn").innerText = "Add Product";
+  displayProducts();
+}
+
+function displayProducts(){
+
+  let products = getProducts();
+  let list = document.getElementById("productList");
+
+  list.innerHTML = "";
+
+  products.forEach((p,i)=>{
+
+    list.innerHTML += `
+    <tr>
+      <td>
+        <img src="${p.image || ''}" width="50"><br>
+        ${p.name}
+      </td>
+      <td>₹${p.price}</td>
+      <td>${p.stock}</td>
+      <td>${p.category}</td>
+      <td>${p.icon}</td>
+      <td>
+        <div class="action-buttons">
+          <button class="editBtn" onclick="editProduct(${i})">Edit</button>
+          <button class="deleteBtn" onclick="deleteProduct(${i})">Delete</button>
+        </div>
+      </td>
+    </tr>
+    `;
+  });
+
+}
+
+function editProduct(i){
+
+  let products = getProducts();
+  let p = products[i];
+
+  document.getElementById("name").value = p.name;
+  document.getElementById("price").value = p.price;
+  document.getElementById("stock").value = p.stock;
+  document.getElementById("category").value = p.category;
+
+  setCategoryIcon();
+
+  editIndex = i;
+  document.getElementById("submitBtn").innerText = "Update Product";
+  document.getElementById("cancelBtn").style.display = "block"
+}
+
+function deleteProduct(i){
+
+  let products = getProducts();
+  products.splice(i,1);
+
+  saveProducts(products);
+  displayProducts();
+  showSuccess("Product Deleted ❌", "#dc3545"); 
+}
+function cancelEdit(){
+  editIndex = -1;
+  clearForm();
+  document.getElementById("submitBtn").innerText = "Add Product";
+  document.getElementById("cancelBtn").style.display = "none"
+}
+function clearForm(){
+  document.getElementById("name").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("stock").value = "";
+}
+
+displayProducts();
+
+function showSuccess(msg, color){
+  let s = document.getElementById("successMsg");
+  s.innerText = msg;
+  s.style.background = color;
+  s.style.display = "block";
+
+  setTimeout(()=>{
+    s.style.display = "none";
+  },2000);
+}
+
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vinnu Pickles</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<style>
+body{margin:0;font-family:Arial;background:#f5e9d6}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:12px 20px;
+background:white;
+box-shadow:0 2px 10px rgba(0,0,0,0.1)
+}
+.banner{
+  width:100%;
+  height: 90vh;
+  overflow:hidden;
+  position:relative;
+}
+
+.slides{
+  display:flex;
+  transition:0.6s ease-in-out;
+}
+
+.slides img{
+  width:100%;
+  flex-shrink: 0;
+  height: 100vh;
+  object-fit:cover;
+}
+
+@keyframes slideBanner{
+  0%{transform:translateX(0)}
+  33%{transform:translateX(-100%)}
+  66%{transform:translateX(-200%)}
+  100%{transform:translateX(0)}
+}
+
+.logo img{
+height: 55px;
+border-radius:10px;
+}
+
+.search input{
+width:250px;
+padding:8px;
+border-radius:5px;
+border:1px solid #ccc
+}
+
+.cart{font-weight:bold;cursor:pointer}
+
+/* CATEGORY */
+
+.categoryRow{
+display:flex;
+justify-content:center;
+gap:25px;
+padding:20px;
+flex-wrap:wrap
+}
+
+.cat{text-align:center;cursor:pointer}
+
+.cat img{
+width:80px;
+height:80px;
+border-radius:50%;
+object-fit:cover;
+border:2px solid transparent;
+}
+
+.cat.active img{border:3px solid red}
+
+/* PRODUCTS */
+
+.products{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:20px;
+padding:20px
+}
+
+.card{
+background:white;
+width:220px;
+padding:10px;
+border-radius:10px;
+text-align:center;
+box-shadow:0 5px 10px rgba(0,0,0,0.15)
+}
+
+.card img{
+width:100%;
+height:140px;
+object-fit:cover;
+border-radius:8px
+}
+
+select{width:100%;padding:6px;margin-top:5px}
+
+.price{font-weight:bold;margin-top:5px}
+
+.addBtn{
+background:#5a3b1a;
+color:white;
+border:none;
+padding:10px;
+width:100%;
+border-radius:5px;
+margin-top:6px;
+cursor:pointer
+}
+
+/* CART */
+
+.cartPage{
+position:fixed;
+top:0;
+right:-400px;
+width:360px;
+height:100%;
+background:white;
+padding:20px;
+box-shadow:-5px 0 20px rgba(0,0,0,0.2);
+transition:0.3s;
+overflow-y:auto;
+z-index:1001
+}
+
+.cartItem{
+text-align:center;
+border-bottom:1px solid #ddd;
+padding-bottom:10px;
+margin-bottom:10px
+}
+
+.cartItem img{
+width:60px;
+height:60px;
+object-fit:cover;
+border-radius:6px
+}
+
+.qtyBtn{
+width:25px;
+height:25px;
+border:none;
+background:#ddd;
+cursor:pointer;
+margin:0 5px
+}
+
+/* PROGRESS BAR */
+
+.progressBar{
+width:100%;
+height:10px;
+background:#ddd;
+border-radius:10px;
+overflow:hidden
+}
+
+.progressFill{
+height:10px;
+width:0%;
+background:#4CAF50
+}
+
+/* OVERLAY */
+
+#overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.4);
+display:none;
+z-index:1000
+}
+
+.toast{
+position:fixed;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+background:#28a745;
+color:white;
+padding:10px 20px;
+border-radius:5px;
+display:none
+}
+
+input{
+width:100%;
+padding:8px;
+margin-bottom:10px
+}
+
+#chatToggle{
+position:fixed;
+bottom:20px;
+right:20px;
+background:#25D366;
+color:white;
+padding:12px 16px;
+border-radius:25px;
+cursor:pointer;
+z-index:2000;
+}
+
+#chatContainer{
+position:fixed;
+bottom:80px;
+right:20px;
+width:300px;
+background:white;
+border-radius:10px;
+box-shadow:0 5px 20px rgba(0,0,0,0.2);
+display:none;
+z-index:2000;
+}
+
+.chatHeader{
+background:#25D366;
+color:white;
+padding:10px;
+display:flex;
+justify-content:space-between;
+border-radius:10px 10px 0 0;
+}
+
+#chatMessages{
+height:220px;
+overflow:auto;
+padding:10px;
+}
+
+.bot{
+background:#eee;
+padding:8px;
+border-radius:6px;
+margin-bottom:6px;
+}
+
+.user{
+background:#d1ffd1;
+padding:8px;
+border-radius:6px;
+margin-bottom:6px;
+text-align:right;
+}
+
+.chatInputBox{
+display:flex;
+border-top:1px solid #ddd;
+}
+
+.chatInputBox input{
+flex:1;
+padding:8px;
+border:none;
+}
+
+.chatInputBox button{
+background:#25D366;
+border:none;
+color:white;
+padding:8px 12px;
+cursor:pointer;
+}
+.closeChat{
+cursor:pointer;
+font-size:18px;
+font-weight:bold;
+}
+
+.chatInputBox input{
+flex:1;
+padding:8px;
+border:none;
+outline:none;
+}
+.chatInputBox button{
+background:#25D366;
+border:none;
+color:white;
+padding:8px 14px;
+cursor:pointer;
+border-radius:0 0 10px 0;
+font-weight:bold;
+transition:0.2s;
+}
+
+.chatInputBox button:hover{
+background:#1ebe5d;
+}
+#headerProfilePic{
+border:2px solid #ff4d4d;
+}
+#successToast{
+position:fixed;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+background:#28a745;
+color:white;
+padding:10px 20px;
+border-radius:6px;
+display:none;
+z-index:9999;
+font-weight:bold;
+}
+.card[data-cat="sweet"]{
+background:#ffe6f0;
+border:2px solid #ffb3d1;
+}
+.card[data-cat="pickle"]{
+background:#fff7e6;
+}
+.card[data-cat="masala"]{
+background:#ffe6e6;
+}
+.card[data-cat="snack"]{
+background:#f2f2f2;
+}
+.card[data-cat="drink"]{
+background:#e6f7ff;
+}
+.products{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:20px;
+padding:20px;
+transition:0.4s ease;
+}
+
+.slide{
+animation:slideAnim 0.4s ease;
+}
+
+@keyframes slideAnim{
+0%{
+opacity:0;
+transform:translateY(30px);
+}
+100%{
+opacity:1;
+transform:translateY(0);
+}
+}
+/* Pickles */
+.card[data-cat="pickle"] .addBtn{
+background:#b30000;
+}
+
+/* Masalas */
+.card[data-cat="masala"] .addBtn{
+background:#8b4513;
+}
+
+/* Sweets */
+.card[data-cat="sweet"] .addBtn{
+background:#ff66a3;
+}
+
+/* Snacks */
+.card[data-cat="snack"] .addBtn{
+background:#ff8c00;
+}
+
+/* Cool Drinks */
+.card[data-cat="drink"] .addBtn{
+background:#0099ff;
+}
+
+.addBtn:hover{
+opacity:0.85;
+transform:scale(1.03);
+}
+
+.card h3{
+text-align:center;
+font-size:18px;
+margin:10px 0;
+font-weight:bold;
+letter-spacing:0.5px;
+}
+.authBtn{
+background:#ff4d4d;
+color:white;
+border:none;
+padding:6px 12px;
+margin-left:5px;
+border-radius:5px;
+cursor:pointer;
+}
+.authModal{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.4);
+z-index:2000;
+
+justify-content:center;
+align-items:center;
+} 
+.authBox{
+background:white;
+padding:25px;
+border-radius:10px;
+width:320px;
+max-width:90%;
+box-shadow:0 5px 20px rgba(0,0,0,0.3);
+text-align:center;
+position:relative;
+}
+.authBox h3{
+margin-bottom:15px;
+}
+
+.authBox input{
+width:100%;
+padding:8px;
+margin:6px 0;
+border-radius:5px;
+border:1px solid #ccc;
+}
+
+.authBox button{
+width:100%;
+padding:10px;
+margin-top:8px;
+background:#ff4d4d;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.authBox button:hover{
+background:#e60000;
+}
+#editNameModal{
+display:none;
+}
+.closeBtn{
+position:absolute;
+top:10px;
+right:15px;
+cursor:pointer;
+font: size 20px;
+font-weight:bold;
+}
+.noScroll{
+overflow:hidden;
+}
+#headerProfilePic:hover{
+transform:scale(1.1);
+transition:0.2s;
+}
+
+.menuItem{
+padding:10px;
+cursor:pointer;
+border-bottom:1px solid #eee;
+}
+
+.menuItem:hover{
+background:#f5f5f5;
+}
+.cart{
+position:relative;
+font-size:20px;
+}
+
+#cartCount{
+position:absolute;
+top:-8px;
+right:-10px;
+background:red;
+color:white;
+font-size:12px;
+padding:2px 6px;
+border-radius:50%;
+}
+.card:hover{
+transform:translateY(-6px);
+box-shadow:0 8px 18px rgba(0,0,0,0.2);
+transition:0.3s;
+}
+.cat img:hover{
+transform:scale(1.1);
+transition:0.2s;
+}
+@media (max-width:600px){
+
+.search input{
+width:120px;
+}
+
+header{
+flex-wrap:wrap;
+gap:10px;
+}
+
+}
+.addBtn:active{
+transform:scale(0.95);
+}
+.modalHeader{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:10px;
+}
+
+.modalHeader h3{
+margin:0;
+}
+.userArea{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+#headerProfilePic{
+width:35px;
+height:35px;
+border-radius:50%;
+object-fit:cover;
+cursor:pointer;
+display:none;
+}
+/* 🍦 ICE CREAM SPECIAL CARD */
+.card[data-cat="icecream"]{
+  background: linear-gradient(135deg, #ffe6f0, #e6ccff);
+  border: 2px solid #ff99cc;
+  box-shadow: 0 5px 15px rgba(255, 153, 204, 0.5);
+}
+
+/* Hover effect */
+.card[data-cat="icecream"]:hover{
+  transform: translateY(-8px) scale(1.03);
+  box-shadow: 0 10px 25px rgba(255, 102, 178, 0.7);
+}
+.card[data-cat="icecream"] .addBtn{
+  background: linear-gradient(45deg, #ff66cc, #cc99ff);
+}
+.card[data-cat="icecream"] h3{
+  color:#cc0066;
+  text-shadow: 1px 1px 5px rgba(255,0,102,0.3);
+}
+</style>
+
+<body>
+
+<header>
+
+<div class="logo">
+<img src="logo.png" alt="Vinnu Pickles">
+</div>
+
+<div class="search">
+<input type="text" placeholder="Search products..." id="search" onkeyup="searchProduct()">
+</div>
+<div>
+<button id="signupBtn" onclick="openSignup()" class="authBtn">Sign Up</button>
+<button id="loginBtn" onclick="openLogin()" class="authBtn">Login</button>
+
+<div class="userArea">
+
+<span id="welcomeUser"></span>
+
+<img id="headerProfilePic" src="user.jpg"
+onclick="openAccount()">
+
+</div>
+
+</div>
+</div>
+
+<div class="cart" onclick="toggleCart()">
+<i class="fa-solid fa-bag-shopping"></i>
+<span class="cartBadge" id="cartCount">0</span>
+</div>
+
+</header>
+<div class="banner">
+  <div class="slides" id="slides">
+    <img src="banner1.jpg">
+    <img src="banner2.jpg">
+    <img src="banner3.jpg">
+    <img src="banner1.jpg">
+  </div>
+</div>
+
+
+<div class="categoryRow">
+
+<div class="cat active" onclick="filterCategory('all',this)">
+<img src="all.jpg"><p>All</p>
+</div>
+
+<div class="cat" onclick="filterCategory('pickle',this)">
+<img src="pickles.jpg"><p>Pickles</p>
+</div>
+
+<div class="cat" onclick="filterCategory('masala',this)">
+<img src="masala.jpg"><p>Masalas</p>
+</div>
+
+<div class="cat" onclick="filterCategory('sweet',this)">
+<img src="sweets.jpg"><p>Sweets</p>
+</div>
+
+<div class="cat" onclick="filterCategory('snack',this)">
+<img src="snacks.jpg"><p>Snacks</p>
+</div>
+
+<div class="cat" onclick="filterCategory('drink',this)">
+<img src="cooldrinks.webp"><p>Cool Drinks</p>
+</div>
+<div class="cat" onclick="filterCategory('icecream',this)">
+  <img src="icecream.png">
+  <p>Ice Cream</p>
+</div>
+
+</div>
+
+
+<div class="products" id="products"></div>
+
+<div id="overlay" onclick="toggleCart()"></div>
+
+
+<div class="cartPage" id="cartPage">
+
+<div style="display:flex;justify-content:space-between">
+<h2>Your Cart</h2>
+<button onclick="toggleCart()" style="background:red;color:white;border:none;padding:5px 10px;border-radius:5px">X</button>
+</div>
+
+
+<p id="deliveryText">Add ₹199 more for FREE DELIVERY</p>
+
+<div class="progressBar">
+<div class="progressFill" id="progressFill"></div>
+</div>
+
+
+<div id="cartItems"></div>
+
+<p>Items Cost ₹<span id="cartAmount">0</span></p>
+<p>Delivery ₹<span id="deliveryFee">0</span></p>
+
+<h3>Total ₹<span id="finalAmount">0</span></h3>
+
+<h3>Delivery Details</h3>
+
+<input type="text" id="name" placeholder="Name" required>
+<input type="tel" id="phone" placeholder="Phone Number" pattern="[0-9]{10}" required>
+<input type="text" id="address" placeholder="Address" required>
+
+<h3>UPI Payment</h3>
+
+<button onclick="payUPI()" style="width:100%;padding:10px;margin-bottom:8px;background:#6f42c1;color:white;border:none;border-radius:5px">
+UPI
+</button>
+
+<button onclick="payPhonePe()" style="width:100%;padding:10px;margin-bottom:8px;background:#5f259f;color:white;border:none;border-radius:5px">
+PhonePe
+</button>
+
+<button onclick="payGpay()" style="width:100%;padding:10px;margin-bottom:8px;background:#4285F4;color:white;border:none;border-radius:5px">
+Google Pay
+</button>
+
+<button onclick="payPaytm()" style="width:100%;padding:10px;margin-bottom:8px;background:#00baf2;color:white;border:none;border-radius:5px">
+Paytm
+</button>
+
+<input type="text" id="txid" placeholder="Enter Transaction ID" autocomplete="off" required>
+
+<button id="orderBtn" onclick="sendOrder()" style="background:#25D366;color:white;border:none;padding:10px;width:100%">
+Send Order
+</button>
+
+</div>
+
+<div class="toast" id="toast">Item added to cart</div>
+
+<div id="signupModal" class="authModal" style="display: none;">
+
+<div class="authBox">
+<div class="modalHeader">
+<h3>Sign Up</h3>
+<span class="closeBtn" onclick="closeAuth()">✖</span>
+</div>
+<input type="text" id="suName" placeholder="Name">
+<input type="text" id="suPhone" placeholder="Phone Number" pattern="[0-9]{10}">
+
+<div id="phoneError" style="color:red;font-size:14px;margin-top:5px;display:none">
+Enter valid 10 digit phone number
+</div>
+<input type="password" id="suPass" placeholder="Password" required minlength="4">
+<div id="signupError" style="color:red;font-size:14px;margin-top:5px;display:none">
+Phone number already registered
+</div>
+
+<button onclick="signup()">Create Account</button>
+<p>Already have account?</p>
+
+<button onclick="openLogin()" class="authBtn">
+Login Here
+</button>
+
+</div>
+
+</div>
+<div id="loginModal" class="authModal">
+
+<div class="authBox">
+<div class="modalHeader">
+<h3>Login</h3>
+<span class="closeBtn" onclick="closeAuth()">✖</span>
+</div>
+
+<input type="text" id="liPhone" placeholder="Phone Number">
+<input type="password" id="liPass" placeholder="Password">
+<div id="loginError" style="color:red;font-size:14px;margin-top:5px;display:none">
+Wrong phone number or password
+</div>
+
+<button onclick="login()">Login</button>
+<p>Don't have an account?</p>
+<button onclick="openSignup()" class="authBtn">
+Create Account
+</button>
+<p style="font-size:13px;margin-top:5px">
+<a href="#" onclick="openReset()">Forgot Password?</a>
+</p>
+
+</div>
+
+</div>
+<div id="resetModal" class="authModal" style="display: none;">
+
+<div class="authBox">
+<div class="modalHeader">
+<h3>Reset Password</h3>
+<span class="closeBtn" onclick="closeAuth()">✖</span>
+</div>
+
+<input type="text" id="rpPhone" placeholder="Phone Number">
+<input type="password" id="newPass" placeholder="New Password">
+
+<button onclick="resetPassword()">Update Password</button>
+
+</div>
+</div>
+
+<div id="accountModal" class="authModal" style="display: none;">
+
+<div class="authBox">
+
+<span class="closeBtn" onclick="closeAuth()">✖</span>
+
+<h3>My Account</h3>
+
+<div style="text-align:center;margin-bottom:10px">
+
+<img id="profilePic" src="user.jpg"
+style="width:90px;height:90px;border-radius:50%;object-fit:cover;margin-bottom:10px;">
+
+<br><br>
+
+<input type="file" id="uploadPic" onchange="uploadProfilePic()">
+
+</div>
+<p><b>Name:</b> <span id="profileName"></span></p>
+<p><b>Phone:</b> <span id="profilePhone"></span></p>
+
+<button onclick="editName()">Edit Name</button>
+<button onclick="changePassword()">Change Password</button>
+<button onclick="viewOrders()">View Orders</button>
+<button id="logoutBtn" onclick="logout()" class="authBtn" style="display:none">
+Logout
+</button>
+
+</div>
+
+</div>
+<div id="ordersModal" class="authModal" style="display: none;">
+
+<div class="authBox">
+
+<span class="closeBtn" onclick="closeAuth()">✖</span>
+
+<h3>My Orders</h3>
+
+<div id="ordersList"></div>
+
+</div>
+
+</div>
+
+<div id="chatToggle" onclick="toggleChat()">💬 Chat</div>
+
+<div id="chatContainer">
+
+<div class="chatHeader">
+Vinnu Pickles Support
+<span class="closeChat" onclick="toggleChat()">✖</span>
+</div>
+
+<div id="chatMessages">
+<div class="bot">Hi 👋 Ask anything about Vinnu Pickles!</div>
+</div>
+
+<div class="chatInputBox">
+<input type="text" id="userInput" placeholder="Ask your question..." onkeypress="checkEnter(event)">
+<button onclick="sendMessage()">Send</button>
+</div>
+
+</div>
+<div id="successToast"></div>
+
+<div id="editNameModal" class="authModal" style="display:none;">
+
+<div class="authBox">
+
+<span class="closeBtn" onclick="closeAuth()">✖</span>
+
+<h3>Edit Name</h3>
+
+<input type="text" id="newName" placeholder="Enter new name">
+
+<button onclick="saveName()">Save</button>
+
+</div>
+</div>
+<script>
+let currentUser = localStorage.getItem("userName")
+let FREE_DELIVERY=199
+
+// 🔥 STATIC PRODUCTS
+let products=[
+{name:"Mango Pickle",base:150,cat:"pickle",img:"mango.jpg",icon:"🥭"},
+{name:"Chicken Pickle",base:300,cat:"pickle",img:"chicken.jpg",icon:"🥭"},
+{name:"Prawn Pickle",base:400,cat:"pickle",img:"prawn.jpg",icon:"🥭"},
+{name:"Lemon Pickle",base:130,cat:"pickle",img:"lemon.jpg",icon:"🥭"},
+{name:"Gongura Pickle",base:160,cat:"pickle",img:"gongura.jpg",icon:"🥭"},
+
+{name:"Garam Masala",base:60,cat:"masala",img:"garammasala.jpg",icon:"🌶️"},
+{name:"Chilli Powder",base:100,cat:"masala",img:"chilli.jpg",icon:"🌶️"},
+{name:"Turmeric Powder",base:45,cat:"masala",img:"turmeric.jpg",icon:"🌶️"},
+{name:"Coriander Powder",base:55,cat:"masala",img:"coriander.jpg",icon:"🌶️"},
+{name:"Pepper Powder",base:90,cat:"masala",img:"pepper.jpg",icon:"🌶️"},
+
+{name:"Laddu",base:75,cat:"sweet",img:"laddu.jpg",icon:"🍬"},
+{name:"Jalebi",base:90,cat:"sweet",img:"jalebi.jpg",icon:"🍬"},
+{name:"Kaju Katli",base:200,cat:"sweet",img:"kajukatli.jpg",icon:"🍬"},
+{name:"Mysore Pak",base:110,cat:"sweet",img:"mysorepak.jpg",icon:"🍬"},
+{name:"Rasgulla",base:80,cat:"sweet",img:"rasgulla.jpg",icon:"🍬"},
+{name:"Gulab Jamun",base:120,cat:"sweet",img:"gulabjamun.jpg",icon:"🍬"},
+{name:"Badusha",base:110,cat:"sweet",img:"badusha.jpg",icon:"🍬"},
+{name:"Soan Papdi",base:90,cat:"sweet",img:"soanpapdi.jpg",icon:"🍬"},
+{name:"Peda",base:130,cat:"sweet",img:"peda.jpg",icon:"🍬"},
+{name:"Rava Laddu",base:95,cat:"sweet",img:"ravaladdu.jpg",icon:"🍬"},
+
+{name:"Murukku", base:60, cat:"snack", img:"murukku.jpg",icon:"🍟"},
+{name:"Mixture",base:75,cat:"snack",img:"mixture.jpg",icon:"🍟"},
+{name:"Chips",base:40,cat:"snack",img:"chips.jpg",icon:"🍟"},
+{name:"Samosa",base:25,cat:"snack",img:"samosa.jpg",pieces:true,icon:"🍟"},
+{name:"Pakodi",base:35,cat:"snack",img:"pakoda.jpg",icon:"🍟"},
+{name:"Boondi Mixture",base:80,cat:"snack",img:"boondimixture.jpg",icon:"🍟"},
+{name:"Kara Sev",base:90,cat:"snack",img:"karasev.jpg",icon:"🍟"},
+{name:"Banana Chips",base:100,cat:"snack",img:"bananachips.jpg",icon:"🍟"},
+{name:"Corn Chips",base:85,cat:"snack",img:"cornchips.jpg",icon:"🍟"},
+{name:"Peanut Masala",base:75,cat:"snack",img:"peanutmasala.jpg",icon:"🍟"},
+
+{name:"Coca Cola",base:20,cat:"drink",img:"coke.jpg",icon:"🥤"},
+{name:"Pepsi",base:20,cat:"drink",img:"pepsi.jpg",icon:"🥤"},
+{name:"Sprite",base:20,cat:"drink",img:"sprite.jpg",icon:"🥤"},
+{name:"Thums Up",base:20,cat:"drink",img:"thumsup.jpg",icon:"🥤"},
+{name:"Fanta",base:20,cat:"drink",img:"fanta.jpg",icon:"🥤"}
+]
+// 🔥 ADMIN PRODUCTS LOAD + FIX
+let adminProducts = JSON.parse(localStorage.getItem("products")) || []
+
+adminProducts = adminProducts.map(p => ({
+  name: p.name,
+  base: Number(p.price),
+  cat: p.category ? p.category : "pickle",
+  img: p.image || "",
+  icon: p.icon || "",  
+  type: p.type || "grams",
+  stock: Number(p.stock || 10)
+}))
+
+products = products.concat(adminProducts)
+
+// 🔥 RENDER PRODUCTS
+let html=""
+
+products.forEach((p,i)=>{
+
+let dropdown=""
+
+if(p.type=="size"){
+
+dropdown=`<select id="grams${i}" onchange="updatePrice(${i},${p.base})">
+<option value="1">Small Cup</option>
+<option value="1.5">Medium Cup</option>
+<option value="2">Large Cup</option>
+</select>`
+
+}
+else if(p.type=="ml"){
+
+dropdown=`<select id="grams${i}" onchange="updatePrice(${i},${p.base})">
+
+<option value="1">250ml</option>
+<option value="2">500ml</option>
+<option value="3.5">1L</option>
+<option value="5.5">2.25L</option>
+
+</select>`
+
+}
+else if(p.type="pieces"){
+dropdown=`<select id="grams${i}" onchange="updatePrice(${i},${p.base})">
+<option value="1">1 Piece</option>
+<option value="2">2 Pieces</option>
+<option value="4">4 Pieces</option>
+</select>`
+}else{
+dropdown=`<select id="grams${i}" onchange="updatePrice(${i},${p.base})">
+<option value="1">250g</option>
+<option value="2">500g</option>
+<option value="4">1kg</option>
+</select>`
+}
+
+html+=`
+
+<div class="card" data-cat="${p.cat}">
+<img src="${p.img}">
+<h3>${p.icon ? p.icon : "🛒"} ${p.name}</h3>
+${dropdown}
+<p class="price">₹<span id="price${i}">${p.base}</span></p>
+<button class="addBtn" onclick="addCart('${p.name}','price${i}','grams${i}','${p.img}',this)">
+Add to Cart
+</button>
+</div>
+
+`
+
+})
+
+document.getElementById("products").innerHTML=html
+// Price Update
+function updatePrice(i,base){
+
+let g=document.getElementById("grams"+i).value
+document.getElementById("price"+i).innerText=base*g
+
+}
+//Searching on Product
+function searchProduct(){
+
+let input=document.getElementById("search").value.toLowerCase()
+
+document.querySelectorAll(".card").forEach(card=>{
+let text=card.innerText.toLowerCase()
+card.style.display=text.includes(input)?"block":"none"
+})
+
+}
+// Filters on category
+
+function filterCategory(cat,el){
+
+let container=document.getElementById("products")
+
+container.classList.remove("slide")
+
+void container.offsetWidth
+
+container.classList.add("slide")
+
+document.querySelectorAll(".card").forEach(card=>{
+card.style.display=(cat==="all"||card.dataset.cat===cat)?"block":"none"
+})
+
+document.querySelectorAll(".cat").forEach(c=>c.classList.remove("active"))
+el.classList.add("active")
+
+}
+
+// Cart
+let cart={}
+function addCart(name,priceID,gramsID,img,btn){
+let loginStatus=localStorage.getItem("isLoggedIn")
+
+if(loginStatus!="true"){
+
+showLoginMessage()
+
+document.getElementById("loginModal").style.display="flex"
+
+return
+
+}
+
+let price=parseInt(document.getElementById(priceID).innerText)
+let grams=document.getElementById(gramsID).selectedOptions[0].text
+
+let key=name+" "+grams
+
+if(!cart[key]) cart[key]={qty:1,price:price,img:img}
+else cart[key].qty++
+
+let product = products.find(p => p.name === name)
+
+if(product.stock <= 0){
+
+alert("Out of Stock")
+
+return
+
+}
+
+updateCart()
+
+btn.innerText="Added ✓"
+btn.disabled=true
+
+setTimeout(function(){
+btn.innerText="Add to Cart"
+btn.disabled=false
+},1200)
+
+
+}
+
+
+function updateCart(){
+
+let html=""
+let total=0
+let count=0
+
+for(let item in cart){
+
+let q=cart[item].qty
+let p=cart[item].price
+
+total+=q*p
+count+=q
+
+html+=`
+
+<div class="cartItem">
+<img src="${cart[item].img}">
+<div>${item}</div>
+<div>
+<button class="qtyBtn" onclick="changeQty('${item}',-1)">-</button>
+${q}
+<button class="qtyBtn" onclick="changeQty('${item}',1)">+</button>
+</div>
+</div>
+
+`
+
+}
+
+document.getElementById("cartItems").innerHTML=html
+document.getElementById("cartCount").innerText=count
+document.getElementById("cartAmount").innerText=total
+localStorage.setItem("cart_"+currentUser,JSON.stringify(cart))
+
+let delivery= total>=FREE_DELIVERY ? 0 : 30
+document.getElementById("deliveryFee").innerText=delivery
+
+let final=total+delivery
+document.getElementById("finalAmount").innerText=final
+let btn=document.getElementById("orderBtn")
+
+if(final==0){
+btn.disabled=true
+btn.style.opacity="0.5"
+}else{
+btn.disabled=false
+btn.style.opacity="1"
+}
+
+updateProgress(total)
+
+}
+
+
+function updateProgress(total){
+
+let percent=(total/FREE_DELIVERY)*100
+if(percent>100) percent=100
+
+document.getElementById("progressFill").style.width=percent+"%"
+
+if(total>=FREE_DELIVERY){
+document.getElementById("deliveryText").innerText="🎉 Congratulations! You got FREE DELIVERY"
+}else{
+let remain=FREE_DELIVERY-total
+document.getElementById("deliveryText").innerText="Add ₹"+remain+" more for FREE DELIVERY"
+}
+
+}
+
+
+function changeQty(item,val){
+
+cart[item].qty+=val
+
+if(cart[item].qty<=0) delete cart[item]
+
+updateCart()
+
+}
+
+
+function toggleCart(){
+
+let cartDiv=document.getElementById("cartPage")
+let overlay=document.getElementById("overlay")
+
+if(cartDiv.style.right=="0px"){
+cartDiv.style.right="-400px"
+overlay.style.display="none"
+}else{
+cartDiv.style.right="0px"
+overlay.style.display="block"
+}
+
+}
+
+
+function showToast(){
+
+let t=document.getElementById("toast")
+t.style.display="block"
+
+setTimeout(()=>{t.style.display="none"},2000)
+
+}
+function showSuccessToast(msg){
+
+let toast=document.getElementById("successToast")
+
+toast.innerText=msg
+
+toast.style.display="block"
+
+setTimeout(()=>{
+toast.style.display="none"
+},2000)
+
+}
+
+function generateOrderID(){
+
+let random=Math.floor(1000 + Math.random() * 9000)
+return "VP"+random
+
+}
+
+
+function sendOrder(){
+
+let name=document.getElementById("name").value
+let phone=document.getElementById("phone").value
+let address=document.getElementById("address").value
+saveCustomerDetails()
+if(name=="" || phone=="" || address==""){
+alert("Please fill Name, Phone and Address")
+return
+}
+let orderID=generateOrderID()
+let now=new Date()
+let dateTime=now.toLocaleString()
+let txid=document.getElementById("txid").value
+if(txid==""){
+alert("Please enter Transaction ID")
+return
+}
+let message="Order ID: "+orderID+"%0A%0A"
+
+message+="Date: "+dateTime+"%0A%0A"
+message+="Customer: "+name+"%0A"
+message+="Phone: "+phone+"%0A"
+message+="Address: "+address+"%0A%0A"
+
+message+="Transaction ID: "+txid+"%0A%0A"
+
+message+="Items:%0A"
+for(let item in cart){
+message+=item+" x "+cart[item].qty+"%0A"
+}
+
+message+="%0ATotal: ₹"+document.getElementById("finalAmount").innerText
+
+window.open("https://wa.me/917995806492?text="+message)
+let orders=JSON.parse(localStorage.getItem("orders")) || []
+
+orders.push({
+date:dateTime,
+details:message
+})
+
+localStorage.setItem("orders",JSON.stringify(orders))
+document.getElementById("txid").value=""
+document.getElementById("paymentSS").value=""
+
+showSuccessToast("✅ Order Successfully Placed")
+
+cart={}
+updateCart()
+toggleCart()
+localStorage.removeItem("cart_"+currentUser)
+
+}
+
+function getAmount(){
+return document.getElementById("finalAmount").innerText
+}
+
+function payUPI(){
+let amount=getAmount()
+if(amount == 0 || amount == ""){
+alert("Add items to cart first")
+return
+}
+let upiID = "vinnu0313@ybl"
+let upi = `upi://pay?pa=${upiID}&pn=${encodeURIComponent("Vinnu Pickles")}&am=${amount}&cu=INR`
+window.location.href=upi
+}
+
+function payPhonePe(){
+payUPI()
+}
+
+function payGpay(){
+payUPI()
+}
+
+function payPaytm(){
+payUPI()
+}
+function toggleChat(){
+
+let box=document.getElementById("chatContainer")
+
+if(box.style.display=="block"){
+box.style.display="none"
+}else{
+box.style.display="block"
+}
+
+}
+
+function sendMessage(){
+
+let input=document.getElementById("userInput")
+let msg=input.value.toLowerCase()
+
+let chat=document.getElementById("chatMessages")
+
+chat.innerHTML+=`<div class="user">${input.value}</div>`
+
+let reply="Sorry, please contact us on WhatsApp: <br>📞 7995806492 <br><a href='https://wa.me/917995806492' target='_blank'>Chat on WhatsApp</a>"
+
+if(msg.includes("delivery")){
+reply="Delivery usually takes 30-60 minutes depending on location."
+}
+
+else if(msg.includes("payment")){
+reply="We accept UPI, PhonePe, Google Pay and Paytm."
+}
+
+else if(msg.includes("order")){
+reply="Add products to cart and click Send Order to place your order."
+}
+
+else if(msg.includes("pickle")){
+reply="We sell Mango Pickle, Chicken Pickle, Prawn Pickle, Lemon Pickle and Gongura Pickle."
+}
+
+else if(msg.includes("contact")){
+reply="📞 Call us: 7995806492 <br><a href='https://wa.me/917995806492' target='_blank'>Chat on WhatsApp</a>"
+}
+
+chat.innerHTML+=`<div class="bot">${reply}</div>`
+
+input.value=""
+
+chat.scrollTop=chat.scrollHeight
+}
+function checkEnter(event){
+if(event.key === "Enter"){
+sendMessage()
+}
+}
+function saveCustomerDetails(){
+
+let name=document.getElementById("name").value
+let phone=document.getElementById("phone").value
+let address=document.getElementById("address").value
+
+localStorage.setItem("customerName",name)
+localStorage.setItem("customerPhone",phone)
+localStorage.setItem("customerAddress",address)
+
+}
+
+function signup(){
+document.body.classList.remove("noScroll")
+let name=document.getElementById("suName").value
+let phone=document.getElementById("suPhone").value
+let pass=document.getElementById("suPass").value
+
+let users = JSON.parse(localStorage.getItem("users")) || []
+
+let exists = users.find(u => u.phone === phone)
+
+if(exists){
+showSuccessToast("Phone already registered ❌")
+return
+}
+
+if(pass==""){
+showSuccessToast("Password required ❌")
+return
+}
+
+if(phone.length!=10 || isNaN(phone)){
+document.getElementById("phoneError").style.display="block"
+return
+}
+
+users.push({
+name:name,
+phone:phone,
+pass:pass
+})
+
+localStorage.setItem("users",JSON.stringify(users))
+
+showSuccessToast("Account created successfully ✅")
+
+document.getElementById("signupModal").style.display="none"
+
+}
+
+function login(){
+
+let phone=document.getElementById("liPhone").value
+let pass=document.getElementById("liPass").value
+
+let users = JSON.parse(localStorage.getItem("users")) || []
+
+let user = users.find(u => u.phone === phone && u.pass === pass)
+
+document.getElementById("loginError").style.display="none"
+
+if(user){
+
+localStorage.setItem("isLoggedIn","true")
+localStorage.setItem("userName",user.name)
+localStorage.setItem("userPhone",user.phone)
+
+currentUser=user.name
+
+let loginTime=new Date().getTime()
+localStorage.setItem("loginTime",loginTime)
+
+document.getElementById("loginModal").style.display="none"
+document.body.classList.remove("noScroll")
+
+document.getElementById("signupBtn").style.display="none"
+document.getElementById("loginBtn").style.display="none"
+document.getElementById("logoutBtn").style.display="inline-block"
+
+document.getElementById("headerProfilePic").style.display="block"
+
+document.getElementById("welcomeUser").innerText="Hi "+user.name+" 👋"
+
+loadCart()
+
+showWelcome(user.name)
+
+}else{
+
+document.getElementById("loginError").style.display="block"
+
+}
+
+}
+let loginStatus = localStorage.getItem("isLoggedIn")
+let loginTime = localStorage.getItem("loginTime")
+
+if(loginStatus=="true"){
+
+let now = new Date().getTime()
+
+let diff = now - loginTime
+
+let hours = diff / (1000*60*60)
+
+if(hours < 24){
+
+let name = localStorage.getItem("userName")
+
+document.getElementById("signupBtn").style.display="none"
+document.getElementById("loginBtn").style.display="none"
+document.getElementById("logoutBtn").style.display="inline-block"
+
+document.getElementById("welcomeUser").innerText="Hi "+name+" 👋"
+
+}
+else{
+
+localStorage.removeItem("isLoggedIn")
+localStorage.removeItem("loginTime")
+
+}
+}
+
+function closeAuth(){
+
+document.getElementById("signupModal").style.display="none"
+document.getElementById("loginModal").style.display="none"
+document.getElementById("resetModal").style.display="none"
+document.getElementById("accountModal").style.display="none"
+document.getElementById("ordersModal").style.display="none"
+document.getElementById("editNameModal").style.display="none"
+
+document.body.classList.remove("noScroll")
+
+}
+window.onclick=function(event){
+
+let signup=document.getElementById("signupModal")
+let login=document.getElementById("loginModal")
+let account=document.getElementById("accountModal")
+let orders=document.getElementById("ordersModal")
+
+if(event.target==signup) closeAuth()
+if(event.target==login) closeAuth()
+if(event.target==account) closeAuth()
+if(event.target==orders) closeAuth()
+
+}
+function showWelcome(name){
+let msg=document.createElement("div")
+
+msg.innerHTML="Hi "+name+" 👋 Welcome to Vinnu Pickles"
+
+msg.style.position="fixed"
+msg.style.top="20px"
+msg.style.left="50%"
+msg.style.transform="translateX(-50%)"
+msg.style.background="#28a745"
+msg.style.color="white"
+msg.style.padding="10px 20px"
+msg.style.borderRadius="6px"
+msg.style.zIndex="9999"
+
+document.body.appendChild(msg)
+
+setTimeout(function(){
+msg.remove()
+},3000)
+
+}
+function logout(){
+
+localStorage.removeItem("isLoggedIn")
+localStorage.removeItem("loginTime")
+document.getElementById("accountModal").style.display="none"
+
+document.getElementById("welcomeUser").innerText=""
+
+document.getElementById("signupBtn").style.display="inline-block"
+document.getElementById("loginBtn").style.display="inline-block"
+document.getElementById("logoutBtn").style.display="none"
+
+
+document.getElementById("headerProfilePic").style.display="none"
+document.body.classList.remove("noScroll")
+
+cart={}
+updateCart()
+
+}
+window.onload=function(){
+
+currentUser = localStorage.getItem("userName")
+
+let loginStatus = localStorage.getItem("isLoggedIn")
+let loginTime = localStorage.getItem("loginTime")
+
+if(loginStatus=="true" && loginTime){
+
+let now = new Date().getTime()
+
+let diff = now - loginTime
+
+let hours = diff / (1000*60*60)
+
+if(hours < 24){
+
+let name = localStorage.getItem("userName")
+
+currentUser = name
+
+document.getElementById("signupBtn").style.display="none"
+document.getElementById("loginBtn").style.display="none"
+document.getElementById("logoutBtn").style.display="inline-block"
+
+document.getElementById("welcomeUser").innerText="Hi "+name+" 👋"
+
+document.getElementById("headerProfilePic").style.display="block"
+
+loadCart()
+
+}else{
+
+localStorage.removeItem("isLoggedIn")
+localStorage.removeItem("loginTime")
+
+}
+
+}
+
+}
+function showLoginMessage(){
+
+let msg=document.createElement("div")
+
+msg.innerHTML="Please login first"
+
+msg.style.position="fixed"
+msg.style.bottom="20px"
+msg.style.left="50%"
+msg.style.transform="translateX(-50%)"
+msg.style.background="#ff4d4d"
+msg.style.color="white"
+msg.style.padding="10px 20px"
+msg.style.borderRadius="6px"
+msg.style.zIndex="9999"
+
+document.body.appendChild(msg)
+
+setTimeout(function(){
+msg.remove()
+},2000)
+
+}
+//Reset Password
+function resetPassword(){
+
+let phone=document.getElementById("rpPhone").value
+let newPass=document.getElementById("newPass").value
+
+let users = JSON.parse(localStorage.getItem("users")) || []
+
+let user = users.find(u => u.phone === phone)
+
+if(user){
+
+user.pass=newPass
+
+localStorage.setItem("users",JSON.stringify(users))
+
+showSuccessToast("✅ Password successfully changed")
+
+document.getElementById("resetModal").style.display="none"
+document.getElementById("loginModal").style.display="flex"
+
+}else{
+
+showSuccessToast("❌ Phone number not registered")
+
+}
+
+}
+function openReset(){
+
+document.getElementById("loginModal").style.display="none"
+document.getElementById("resetModal").style.display="flex"
+
+}
+
+function openAccount(){
+
+let users = JSON.parse(localStorage.getItem("users")) || []
+let name = localStorage.getItem("userName")
+
+let user = users.find(u => u.name == name)
+
+document.getElementById("profileName").innerText = user.name
+document.getElementById("profilePhone").innerText = user.phone
+let savedPic = localStorage.getItem("profilePic")
+
+document.getElementById("accountModal").style.display = "flex"
+
+document.body.classList.add("noScroll")
+
+}
+//EditName Model
+function editName(){
+
+document.getElementById("editNameModal").style.display="flex"
+
+document.body.classList.add("noScroll")
+
+}
+function saveName(){
+
+let newName=document.getElementById("newName").value
+
+if(newName==""){
+alert("Please enter name")
+return
+}
+
+localStorage.setItem("userName",newName)
+
+document.getElementById("profileName").innerText=newName
+document.getElementById("welcomeUser").innerText="Hi "+newName+" 👋"
+
+document.getElementById("editNameModal").style.display="none"
+
+document.body.classList.remove("noScroll")
+
+}
+//Change Password
+function changePassword(){
+
+document.getElementById("changePassModal").style.display="flex"
+
+}
+function savePassword(){
+
+let pass=document.getElementById("newPassword").value
+
+if(pass){
+
+localStorage.setItem("userPass",pass)
+
+document.getElementById("changePassModal").style.display="none"
+
+}
+
+}
+// View Orders
+function viewOrders(){
+
+let orders=JSON.parse(localStorage.getItem("orders")) || []
+
+let html=""
+
+orders.forEach(function(o){
+
+html+=`
+<div style="border:1px solid #ddd;padding:10px;margin:10px 0">
+
+<b>Date:</b> ${o.date}
+
+<br><br>
+
+${o.details}
+
+</div>
+`
+
+})
+
+document.getElementById("ordersList").innerHTML=html
+
+document.getElementById("ordersModal").style.display="flex"
+
+}
+function uploadProfilePic(){
+
+let file = document.getElementById("uploadPic").files[0]
+
+if(!file) return
+
+let reader = new FileReader()
+
+reader.onload = function(e){
+
+let imgData = e.target.result
+
+localStorage.setItem("profilePic", imgData)
+
+document.getElementById("profilePic").src = imgData
+document.getElementById("headerProfilePic").src = imgData
+
+}
+
+reader.readAsDataURL(file)
+
+}
+window.addEventListener("DOMContentLoaded", function(){
+
+let savedPic = localStorage.getItem("profilePic")
+let loginStatus = localStorage.getItem("isLoggedIn")
+
+let pic = document.getElementById("headerProfilePic")
+
+if(savedPic && loginStatus=="true" && pic){
+
+pic.src = savedPic
+pic.style.display = "block"
+
+}
+
+})
+function loadCart(){
+
+let saved=localStorage.getItem("cart_"+currentUser)
+
+if(saved){
+
+cart=JSON.parse(saved)
+
+updateCart()
+
+}
+
+}
+function openSignup(){
+
+document.getElementById("loginModal").style.display="none"
+document.getElementById("signupModal").style.display="flex"
+
+document.body.classList.add("noScroll")
+
+}
+function openLogin(){
+
+document.getElementById("signupModal").style.display="none"
+document.getElementById("loginModal").style.display="flex"
+
+document.body.classList.add("noScroll")
+
+}
+
+let savedPic = localStorage.getItem("profilePic")
+
+if(savedPic){
+document.getElementById("profilePic").src = savedPic
+document.getElementById("headerProfilePic").src = savedPic
+}else{
+document.getElementById("profilePic").src = "user.jpg"
+document.getElementById("headerProfilePic").src = "user.jpg"
+}
+
+//Banner
+let currentSlide = 0;
+let slides = document.getElementById("slides");
+let total = slides.children.length;
+
+function slideBanner(){
+
+  currentSlide++;
+
+  slides.style.transition = "0.6s ease-in-out";
+  slides.style.transform = "translateX(-" + currentSlide * 100 + "%)";
+
+  // last duplicate reach ayithe reset
+  if(currentSlide === total - 1){
+    setTimeout(() => {
+      slides.style.transition = "none";
+      slides.style.transform = "translateX(0)";
+      currentSlide = 0;
+    }, 600);
+  }
+}
+
+setInterval(slideBanner, 5000);
+</script>
+</body>
+</html>
+
